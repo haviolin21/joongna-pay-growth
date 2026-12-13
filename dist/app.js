@@ -12,7 +12,7 @@ const nav=all('nav a').map(link=>({link,section:document.querySelector(link.hash
 function scrollProgress(){
   const total=Math.max(1,document.documentElement.scrollHeight-innerHeight)
   $('read').style.transform='scaleX('+Math.min(1,scrollY/total)+')'
-  const current=nav.filter(item=>item.section.getBoundingClientRect().top<innerHeight*.36).pop()
+  const current=scrollY>=total-3?nav.at(-1):nav.filter(item=>item.section.getBoundingClientRect().top<innerHeight*.36).pop()
   nav.forEach(item=>item===current?item.link.setAttribute('aria-current','location'):item.link.removeAttribute('aria-current'))
 }
 window.addEventListener('scroll',scrollProgress,{passive:true})
@@ -25,7 +25,7 @@ function scope(source){
   pressed('[data-source]','source',source)
   const both=source==='both'
   $('crawlRow').hidden=!both
-  $('probeTitle').textContent=both?comparisonTitle:'양방향 연동 상품은 대화가 이어졌습니다'
+  $('probeTitle').textContent=both?comparisonTitle:'앱 직접 등록과 양방향 연동에서는 대화가 이어졌습니다'
   $('probeNote').textContent=both?comparisonNote:'카페와 앱 중 어느 쪽에 상품을 올려도 판매자가 앱 채팅을 확인할 수 있었습니다. 크롤링 상품도 포함해 보세요.'
   $('query').textContent=[
     'SELECT listing_type,',
@@ -33,7 +33,7 @@ function scope(source){
     '       COUNT(first_reply_at) AS replies,',
     '       COUNT(app_trade_id) AS app_trades',
     'FROM sample_chats_before_auto_comment',
-    both?"WHERE listing_type IN ('linked', 'crawled')":"WHERE listing_type = 'linked'",
+    both?"WHERE listing_type IN ('app', 'linked', 'crawled')":"WHERE listing_type IN ('app', 'linked')",
     'GROUP BY listing_type;'].join('\n')
 }
 all('[data-source]').forEach(el=>el.onclick=()=>scope(el.dataset.source))
@@ -211,7 +211,7 @@ openLab()
 applyHours('all')
 
 const deck=[
- ['story','중고나라페이 · 2023년','상품은 늘었는데, 거래는 어디서 끊겼을까요?','앱에 노출된 상품이 실제 거래로 이어지는지 살폈습니다. 저는 3인 팀에서 SQL 분석과 운영 기획, 주간·월간 보고를 담당했습니다.','연간 페이 결제액 2.4배','2023년 전년 대비 팀 전체 성과'],
+ ['story','중고나라페이 · 2023년','상품은 늘었는데, 거래는 어디서 끊겼을까요?','앱에 노출된 상품이 실제 거래로 이어지는지 살폈습니다. 3인 팀에서 첫 결제 대시보드를 구축했습니다. SQL 분석 결과와 운영 제안을 주간·월간 보고에 담았습니다.','연간 페이 결제액 2.4배','2023년 전년 대비 팀 전체 성과'],
  ['story','분석 범위','크롤링 상품은 앱 채팅에서 거래가 끊겼습니다','카페와 앱을 양방향으로 연동한 상품은 채팅이 정상적으로 이어졌습니다. 카페에서 앱으로 크롤링한 상품은 판매자가 앱 문의를 인지하지 못해 답장이 없었습니다.','자동 댓글 도입 전 앱 거래 0건','카페에서 앱으로 크롤링한 상품에 구매자가 앱 채팅을 보낸 경로입니다.'],
  ['demo','거래 연결','카페 댓글로 앱 채팅을 알렸습니다','크롤링한 상품에 앱 채팅이 오면 카페 원문에 자동 댓글을 남겼습니다. 판매자는 링크를 눌러 계정을 연동하고 답장했습니다. 댓글은 하루 한 번, 최대 3일로 제한했습니다.','3,800만 원에서 8억 4,000만 원으로','자동 댓글 도입 후 이 경로로 연동한 회원의 월 결제액 · 2023년 4월과 12월 비교'],
  ['demo','성과 집계','댓글로 유입된 회원을 별도로 추적했습니다','자동 댓글을 통해 앱으로 이동해 계정을 연동한 회원을 따로 구분했습니다. 각 회원의 연동 이후 결제액을 월별로 합산했습니다.','4월 대비 12월 약 22.1배','유입 인원 변화까지 반영된 집단의 결제액입니다.'],
@@ -299,3 +299,40 @@ slides.onkeydown=e=>{
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&slides.open)pause()})
 scrollProgress()
+
+// Keep the section list accessible on small screens, including in landscape.
+;(() => {
+  const menu = document.getElementById('menu')
+  const chapters = document.getElementById('chapters')
+  const toggle = open => {
+    chapters.classList.toggle('open',open)
+    menu.setAttribute('aria-expanded',String(open))
+    menu.textContent = open ? '닫기' : '목차'
+  }
+  menu.addEventListener('click',()=>toggle(!chapters.classList.contains('open')))
+  document.addEventListener('click',event=>{
+    if(chapters.classList.contains('open') && !menu.contains(event.target)) toggle(false)
+  })
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && chapters.classList.contains('open')){
+      toggle(false)
+      menu.focus()
+    }
+  })
+})()
+
+;(() => {
+  const chapters = document.getElementById('chapters')
+  const control = document.getElementById('menu')
+  control.addEventListener('click',()=>{
+    if(chapters.classList.contains('open')) chapters.querySelector('a').focus({preventScroll:true})
+  })
+  document.addEventListener('focusin',e=>{
+    if(!e.target.closest('#projects')) document.getElementById('projects').open=false
+    if(e.target!==control && !chapters.contains(e.target) && chapters.classList.contains('open')){
+      chapters.classList.remove('open')
+      control.setAttribute('aria-expanded','false')
+      control.textContent='목차'
+    }
+  })
+})()
