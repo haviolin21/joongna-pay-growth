@@ -24,20 +24,23 @@ const comparisonNote=$('probeNote').textContent
 function scope(source){
   pressed('[data-source]','source',source)
   const both=source==='both'
-  $('crawlRow').hidden=!both
-  $('probeTitle').textContent=both?comparisonTitle:'앱 직접 등록과 양방향 연동에서는 대화가 이어졌습니다'
-  $('probeNote').textContent=both?comparisonNote:'카페와 앱 중 어느 쪽에 상품을 올려도 판매자가 앱 채팅을 확인할 수 있었습니다. 크롤링 상품도 포함해 보세요.'
+  $('linkedRow').hidden=$('crawlRow').hidden=!both
+  $('flowBars').setAttribute('aria-label',both?'자동 댓글 도입 전 세 가지 상품 경로 비교':'앱 직접 등록 상품의 거래 흐름')
+  $('probeTitle').textContent=both?comparisonTitle:'앱에 직접 올린 상품은 거래까지 이어졌습니다'
+  $('probeNote').textContent=both?comparisonNote:'이 범위에서는 판매자가 채팅을 보고 답장할 수 있었습니다. ‘2. 카페 상품 포함’을 눌러 놓친 경로가 있는지 확인해 보세요.'
   $('query').textContent=[
     'SELECT listing_type,',
     '       COUNT(*) AS chats,',
     '       COUNT(first_reply_at) AS replies,',
     '       COUNT(app_trade_id) AS app_trades',
     'FROM sample_chats_before_auto_comment',
-    both?"WHERE listing_type IN ('app', 'linked', 'crawled')":"WHERE listing_type IN ('app', 'linked')",
+    both?"WHERE listing_type IN ('app', 'linked', 'crawled')":"WHERE listing_type = 'app'",
     'GROUP BY listing_type;'].join('\n')
 }
 all('[data-source]').forEach(el=>el.onclick=()=>scope(el.dataset.source))
-scope('both')
+scope(location.hash==='#probe'?'both':'app')
+document.querySelector('.pay-summary a[href="#probe"]').addEventListener('click',()=>scope('both'))
+window.addEventListener('hashchange',()=>{if(location.hash==='#probe')scope('both')})
 
 let mode=0,step=0
 const stages=[
@@ -186,7 +189,7 @@ function applyHours(hours){
   const active=hours==='all'?blocks:blocks.slice(0,1)
   const base=active.reduce((sum,block)=>sum+block[1],0)
   $('times').innerHTML=blocks.map(block=>'<div class="'+(active.includes(block)?'discounted':'')+'"><span>'+block[0]+'</span><i style="height:'+block[1]/6+'px"></i><b>'+block[1]+'만 원</b></div>').join('')
-  $('periodNotice').textContent=(hours==='all'?'종일 할인':'0~6시만 할인')+' 예시입니다. 보라색 구간의 평시 결제액 '+money(base*10000)+'을 아래 계산에 적용했습니다.'
+  $('periodNotice').textContent=(hours==='all'?'종일 할인':'0~6시만 할인')+' 예시입니다. 선택한 시간대의 평시 결제액 '+money(base*10000)+'을 아래 계산에 적용했습니다.'
   $('base').value=base
   pressed('[data-hours]','hours',hours)
   calc()
@@ -212,7 +215,7 @@ applyHours('all')
 
 const deck=[
  ['story','중고나라페이 · 2023년','상품은 늘었는데, 거래는 어디서 끊겼을까요?','3인 팀에서 첫 결제 대시보드를 만들었습니다. 매주 결제 추이를 보고하고, 매월 행사별 결제액과 비용을 비교해 다음 운영안을 제안했습니다. 팀장이 최종 승인했습니다.','연간 페이 결제액 2.4배','2023년 전년 대비 팀 전체 성과'],
- ['story','분석 범위','크롤링 상품은 앱 채팅에서 거래가 끊겼습니다','카페와 앱을 양방향으로 연동한 상품은 채팅이 정상적으로 이어졌습니다. 카페에서 앱으로 크롤링한 상품은 판매자가 앱 문의를 인지하지 못해 답장이 없었습니다.','자동 댓글 도입 전 앱 거래 0건','카페에서 앱으로 크롤링한 상품에 구매자가 앱 채팅을 보낸 경로입니다.'],
+ ['story','분석 범위','크롤링 상품은 앱 채팅에서 거래가 끊겼습니다','앱에 직접 등록한 상품만 봤을 때는 문제가 드러나지 않았습니다. 카페 상품까지 조회하니 양방향 연동 상품은 거래가 가능했고, 크롤링 상품만 판매자가 채팅을 볼 수 없었습니다.','자동 댓글 도입 전 앱 거래 0건','카페에서 앱으로 크롤링한 상품에 구매자가 앱 채팅을 보낸 경로입니다.'],
  ['demo','거래 연결','카페 댓글로 앱 채팅을 알렸습니다','크롤링한 상품에 앱 채팅이 오면 카페 원문에 자동 댓글을 남겼습니다. 판매자는 링크를 눌러 계정을 연동하고 답장했습니다. 댓글은 하루 한 번, 최대 3일로 제한했습니다.','3,800만 원에서 8억 4,000만 원으로','자동 댓글 도입 후 이 경로로 연동한 회원의 월 결제액 · 2023년 4월과 12월 비교'],
  ['demo','성과 집계','댓글로 유입된 회원을 별도로 추적했습니다','자동 댓글을 통해 앱으로 이동해 계정을 연동한 회원을 따로 구분했습니다. 각 회원의 연동 이후 결제액을 월별로 합산했습니다.','4월 대비 12월 약 22.1배','유입 인원 변화까지 반영된 집단의 결제액입니다.'],
  ['members','핵심 회원','거래가 잦은 회원의 요청을 혜택으로 옮겼습니다','거래 횟수와 금액을 중심으로 매월 초 회원을 선정했습니다. CS 문의를 검토해 일 단위 정산과 우선 상담, 페이백을 운영했습니다.','판매자와 구매자 각각 약 150명','관리 첫 3개월간 핵심 회원과 그 외 회원의 결제액 추이를 비교했습니다.'],
@@ -336,3 +339,31 @@ scrollProgress()
     }
   })
 })()
+
+// Keep shared links aligned while web fonts and interactive panels settle.
+if (location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+  const target = document.getElementById(location.hash.slice(1))
+  if (target) {
+    const pending = new AbortController()
+    const root = document.documentElement
+    root.classList.add('opening-anchor')
+    function align() {
+      if (!pending.signal.aborted) target.scrollIntoView({block:'start',behavior:'instant'})
+    }
+    const layout = new ResizeObserver(align)
+    function finish() {
+      pending.abort()
+      layout.disconnect()
+      root.classList.remove('opening-anchor')
+    }
+    for (const event of ['pointerdown','wheel','keydown','touchstart','hashchange']) {
+      window.addEventListener(event,finish,{once:true,passive:true,signal:pending.signal})
+    }
+    layout.observe(document.body)
+    window.addEventListener('load',async () => {
+      await document.fonts.ready
+      requestAnimationFrame(align)
+      setTimeout(() => { align(); finish() },350)
+    },{once:true,signal:pending.signal})
+  }
+}

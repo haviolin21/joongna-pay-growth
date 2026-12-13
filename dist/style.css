@@ -318,3 +318,39 @@ dd{color:#49596c;margin-top:3px}
 .hero p{text-wrap:pretty}
 @media(max-width:760px){#times{gap:5px}#times>div{font-size:13px}.period h3{font-size:18px}}
 @media(max-width:420px){.metrics span:last-child{line-height:1.45}.metrics>div:nth-child(2) span:last-child{max-width:140px}.metrics>div:first-child span:last-child{max-width:90px}}
+
+/* Payment metrics grouped by population and time window. */
+#result{padding-block:clamp(42px,5vw,72px)}
+#result h2 em{font-style:normal;color:var(--pop)}
+#result .wrap>p{max-width:750px;margin:12px 0 24px;font-size:17px}
+#result a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#bfeea68a}
+#result a:hover,#result a:focus-visible{color:var(--pop);outline-color:var(--pop)}
+.pay-summary{margin:0;border-bottom:1px solid #ddfcd537}
+.pay-summary>div{border-bottom:0;display:grid;grid-template-columns:23% 1fr;padding:19px 0;align-items:baseline;border-top:1px solid #ddfcd537;gap:16px}
+.pay-summary dt{color:#dafaad;font-size:16px;font-weight:650}
+.pay-summary dd{color:white;display:grid;grid-template-columns:minmax(205px,1fr) 1.22fr;align-items:baseline;gap:12px 28px;margin:0}
+.pay-summary dd b{font-size:clamp(18px,1.6vw,22px);line-height:1.42;letter-spacing:-.035em;text-wrap:balance}
+.pay-summary dd span{color:#e1eddc;font-size:15px;line-height:1.6}
+#probe,#linked-payments,#event-results{scroll-margin-top:20px}
+@media(max-width:970px){
+ .pay-summary>div{grid-template-columns:28% 1fr}
+ .pay-summary dd{display:block}
+ .pay-summary dd span{display:block;margin-top:4px}
+}
+@media(max-width:660px){
+ #result .wrap>p{font-size:16px;margin-bottom:17px}
+ .pay-summary>div{display:block;padding:16px 0}
+ .pay-summary dt{margin-bottom:5px;font-size:14px}
+ .pay-summary dd b{font-size:18px}
+ .pay-summary dd span{font-size:14px}
+}
+
+#report{scroll-margin-top:20px}
+#report h3{margin-top:8px}
+#report small{font-size:14px}
+.report-notes{margin-top:16px;border-top:1px solid #cfe4c7}
+.report-notes>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:12px 0;border-color:#cfe4c7}
+.report-notes dt{color:var(--accent);font-size:16px}
+.report-notes dd{margin:0;font-size:16px;color:#354857}
+#report .back{margin-bottom:0}
+@media(max-width:760px){#report{margin-top:28px}}
