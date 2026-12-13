@@ -18,35 +18,27 @@ function scrollProgress(){
 window.addEventListener('scroll',scrollProgress,{passive:true})
 window.addEventListener('resize',scrollProgress)
 
-// Illustrative counts and schema. Both linked directions are distinct from a crawl.
-const journeys=[
-  {key:'cafe_to_app_linked',path:'카페 → 앱',kind:'연동',counts:[100,76,31]},
-  {key:'app_to_cafe_linked',path:'앱 → 카페',kind:'연동',counts:[100,75,30]},
-  {key:'cafe_to_app_crawled',path:'카페 → 앱',kind:'크롤링',counts:[100,19,7]}
-]
+// Linked listings share a single route regardless of where the seller posted.
+const comparisonTitle=$('probeTitle').textContent
+const comparisonNote=$('probeNote').textContent
 function scope(source){
   pressed('[data-source]','source',source)
   const both=source==='both'
-  const samples=both?journeys:journeys.slice(0,2)
-  $('journeys').innerHTML=samples.map(({path,kind,counts})=>
-    '<tr'+(kind==='크롤링'?' class="crawled"':'')+'><th scope="row">'+path+' <span>'+kind+'</span></th>'+
-    counts.map(n=>'<td>'+n+'건<i aria-hidden="true" style="--value:'+n+'%"></i></td>').join('')+'</tr>'
-  ).join('')
-  $('probeTitle').textContent=both?'크롤링 상품에서 답장이 적었습니다':'두 방향 모두 채팅이 이어졌습니다'
-  $('probeNote').textContent=both?'판매자는 카페에 글을 올렸고 구매자는 앱에서 말을 걸었습니다. 판매자가 평소 확인하는 카페 원문에 앱 채팅이 왔다는 댓글을 남기기로 했습니다.':'판매자가 연동한 상품만 보면 어느 방향이든 비슷한 흐름입니다. 크롤링 상품을 포함해 판매자 답장 단계에서 생기는 차이를 확인해 보세요.'
+  $('crawlRow').hidden=!both
+  $('probeTitle').textContent=both?comparisonTitle:'양방향 연동 상품은 대화가 이어졌습니다'
+  $('probeNote').textContent=both?comparisonNote:'카페와 앱 중 어느 쪽에 상품을 올려도 판매자가 앱 채팅을 확인할 수 있었습니다. 크롤링 상품도 포함해 보세요.'
   $('query').textContent=[
-    'SELECT listing_route,',
+    'SELECT listing_type,',
     '       COUNT(*) AS chats,',
     '       COUNT(first_reply_at) AS replies,',
-    '       COUNT(paid_at) AS payments',
-    'FROM sample_chat_journeys',
-    'WHERE listing_route IN (',
-    samples.map(({key})=>"  '"+key+"'").join(',\n'),
-    ')',
-    'GROUP BY listing_route;'].join('\n')
+    '       COUNT(app_trade_id) AS app_trades',
+    'FROM sample_chats_before_auto_comment',
+    both?"WHERE listing_type IN ('linked', 'crawled')":"WHERE listing_type = 'linked'",
+    'GROUP BY listing_type;'].join('\n')
 }
 all('[data-source]').forEach(el=>el.onclick=()=>scope(el.dataset.source))
 scope('both')
+
 let mode=0,step=0
 const stages=[
   ['구매자가 앱에서 카메라를 발견했습니다','카페에서 크롤링한 상품입니다. 아직 계정을 연동하지 않은 판매자에게 앱 채팅을 보내 보세요.','채팅 보내기'],
@@ -58,21 +50,24 @@ const stages=[
 ]
 function render(){
   const stuck=!mode&&step===1
-  const [title,hint,cta]=stuck?['구매자는 답장을 기다립니다','카페만 확인하던 판매자는 앱 채팅을 놓쳤습니다. 같은 문의에 자동 댓글을 적용해 보세요.','자동 댓글 적용하기']:stages[step]
+  const [title,hint,cta]=stuck?['앱 채팅에서 거래가 끊겼습니다','판매자는 문의가 온 사실을 몰라 답장하지 못했습니다. 같은 문의에 자동 댓글을 적용해 보세요.','자동 댓글 적용하기']:stages[step]
   $('task').textContent=title
   $('hint').textContent=hint
   $('advance').textContent=cta
   const question='카메라 구매할 수 있을까요?',reply='네, 거래 가능해요!'
   const msg=(str,own=false)=>'<div class="msg'+(own?' mine':'')+'">'+str+'</div>'
-  $('buyer').innerHTML=step?msg(question,true)+(step>=4?msg(reply):step===3?'읽음':'답장 대기 중'):'아직 문의를 보내지 않았습니다.'
+  $('buyer').innerHTML=step?msg(question,true)+(step>=4?msg(reply):step===3?'읽음':stuck?'답장 없음 · 거래 중단':'답장 대기 중'):'아직 문의를 보내지 않았습니다.'
   $('where').textContent=step<2?'중고나라 카페':'중고나라 앱'
-  $('seller').innerHTML=step===0||stuck?'카페 원문에 새 댓글이 없습니다.':
+  $('seller').innerHTML=stuck?'카페 원문에는 앱 채팅 알림이 없어 문의를 확인하지 못했습니다.':
+    step===0?'카페 원문에 새 댓글이 없습니다.':
     step===1?'<div class="msg alert">중고나라 앱에서 구매자가 채팅을 걸었어요.<br><button id="move">앱으로 이동하기</button></div>':
     step===2?'<div class="msg alert">채팅을 보려면 카페와 앱을 연동해 주세요.</div>':msg(question)+(step>=4?msg(reply,true):'')
   if($('move'))$('move').onclick=()=>{$('advance').click();$('advance').focus({preventScroll:true})}
   $('sale').textContent=step===5?'판매 완료':'판매 중'
   if(step===5)for(const id of ['buyer','seller'])$(id).innerHTML+='<strong>120,000원 결제 완료</strong>'
-  all('#funnel li').forEach((el,i)=>{
+  $('halt').hidden=!stuck
+  all('#funnel li:not(#halt)').forEach((el,i)=>{
+    el.hidden=stuck&&i>1
     el.classList.toggle('active',i<=step)
     if(i===step)el.setAttribute('aria-current','step')
     else el.removeAttribute('aria-current')
@@ -217,8 +212,8 @@ applyHours('all')
 
 const deck=[
  ['story','중고나라페이 · 2023년','상품은 늘었는데, 거래는 어디서 끊겼을까요?','앱에 노출된 상품이 실제 거래로 이어지는지 살폈습니다. 저는 3인 팀에서 SQL 분석과 운영 기획, 주간·월간 보고를 담당했습니다.','연간 페이 결제액 2.4배','2023년 전년 대비 팀 전체 성과'],
- ['story','분석 범위','연동과 크롤링을 구분하자 원인이 보였습니다','카페에서 앱으로, 앱에서 카페로 연동한 상품은 채팅에 문제가 없었습니다. 카페 판매글을 자동 수집해 앱에 보여 준 경우에는 판매자가 앱 채팅을 놓치곤 했습니다.','카페에서 앱으로 크롤링한 상품','구매자는 앱에서 채팅을 보냈고, 판매자는 카페 원문을 확인했습니다.'],
- ['demo','거래 연결','카페 댓글에서 앱 채팅까지 연결했습니다','크롤링한 상품에 앱 채팅이 오면 카페 원문에 자동 댓글을 남겼습니다. 판매자는 링크를 눌러 계정을 연동하고 답장했습니다. 댓글은 하루 한 번, 최대 3일로 제한했습니다.','3,800만 원에서 8억 4,000만 원으로','채팅 유도로 연동한 회원의 연동 후 월 결제액 · 2023년 4월과 12월 비교'],
+ ['story','분석 범위','크롤링 상품은 앱 채팅에서 거래가 끊겼습니다','카페와 앱을 양방향으로 연동한 상품은 채팅이 정상적으로 이어졌습니다. 카페에서 앱으로 크롤링한 상품은 판매자가 앱 문의를 인지하지 못해 답장이 없었습니다.','자동 댓글 도입 전 앱 거래 0건','카페에서 앱으로 크롤링한 상품에 구매자가 앱 채팅을 보낸 경로입니다.'],
+ ['demo','거래 연결','카페 댓글로 앱 채팅을 알렸습니다','크롤링한 상품에 앱 채팅이 오면 카페 원문에 자동 댓글을 남겼습니다. 판매자는 링크를 눌러 계정을 연동하고 답장했습니다. 댓글은 하루 한 번, 최대 3일로 제한했습니다.','3,800만 원에서 8억 4,000만 원으로','자동 댓글 도입 후 이 경로로 연동한 회원의 월 결제액 · 2023년 4월과 12월 비교'],
  ['demo','성과 집계','댓글로 유입된 회원을 별도로 추적했습니다','자동 댓글을 통해 앱으로 이동해 계정을 연동한 회원을 따로 구분했습니다. 각 회원의 연동 이후 결제액을 월별로 합산했습니다.','4월 대비 12월 약 22.1배','유입 인원 변화까지 반영된 집단의 결제액입니다.'],
  ['members','핵심 회원','거래가 잦은 회원의 요청을 혜택으로 옮겼습니다','거래 횟수와 금액을 중심으로 매월 초 회원을 선정했습니다. CS 문의를 검토해 일 단위 정산과 우선 상담, 페이백을 운영했습니다.','판매자와 구매자 각각 약 150명','관리 첫 3개월간 핵심 회원과 그 외 회원의 결제액 추이를 비교했습니다.'],
  ['event','월간 행사 · 중요일','페이백에서 결제 수수료 할인으로 바꿨습니다','회원이 결제할 때 느끼는 부담을 줄였습니다. 회사가 요율을 결정했고, 저는 참여 이력과 검색 행동에 따라 푸시 대상을 나누고 실적을 분석했습니다.','평균 거래량 약 14% · 평균 거래액 약 40% 증가','9월 페이백 대비 10월 할인 행사 · 2023년 11월 중고나라 보도자료'],
