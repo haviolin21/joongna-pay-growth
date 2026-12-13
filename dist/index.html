@@ -3,7 +3,7 @@
 <meta name="description" content="채팅 이탈 개선부터 핵심 회원 관리와 중요일 운영까지, 중고나라페이의 결제 성장 사례">
 <meta property="og:title" content="중고나라페이 연간 결제액 2.4배 성장 | 하윤택"><meta property="og:description" content="앱 채팅 알림 개선, 핵심 회원 관리, 중요일 프로모션을 직접 체험해 보세요."><meta property="og:image" content="https://joongna-pay-growth.yuntaek-ha.workers.dev/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg"><link rel="preload" href="pretendard.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body id="top">
-<header><div class="wrap row"><a class="brand" href="#top"><img src="icon.svg" width="32" alt="">하윤택</a><nav><a href="#story">결제 분석</a><a href="#demo">거래 체험</a><a href="#members">핵심 회원</a><a href="#event">중요일</a><a href="#result">성과</a></nav><details id="projects"><summary>프로젝트 목록</summary><div><a href="https://operation-automation-project-ivr.yuntaek-ha.workers.dev/">김캐디 · 전화 예약 자동화</a><a href="https://operation-automation-project-ivr.yuntaek-ha.workers.dev/cafe/">중고나라 · 카페–앱 연동</a><a href="#top" aria-current="page">중고나라 · 페이 결제 확대</a></div></details></div></header>
+<header><div class="wrap row"><a class="brand" href="#top"><img src="icon.svg" width="32" alt="">하윤택</a><nav><a href="#story">결제 분석</a><a href="#demo">거래 체험</a><a href="#members">핵심 회원</a><a href="#event">중요일</a><a href="#result">성과</a></nav><details id="projects"><summary>프로젝트 목록</summary><div><a href="https://operation-automation-project-ivr.yuntaek-ha.workers.dev/">김캐디 · 전화 예약 자동화</a><a href="https://joongna-cafe-app-integration.yuntaek-ha.workers.dev/">중고나라 · 카페–앱 연동</a><a href="#top" aria-current="page">중고나라 · 페이 결제 확대</a></div></details></div></header>
 <main><div class="intro"><div class="wrap hero"><div><small>중고나라 &nbsp; / &nbsp; 결제제휴사업팀</small>
 <h1>채팅 이탈을 줄이고,<br><em>연간 결제액 2.4배로</em></h1>
 <p>구매자의 채팅이 판매자에게 닿도록 하고, 거래가 활발한 회원을 집중 관리했습니다. 결제가 적은 시간대에는 수수료 할인 행사 ‘중요일’을 열었습니다.</p>
@@ -13,7 +13,7 @@
 <div class="bubble request">카메라 구매할 수 있을까요?</div><div class="bubble reply">네, 거래 가능해요!</div></div></div>
 <div class="wrap metrics"><div>연간 페이 결제액<b>2.4배</b>2023년 전년 대비</div><div>핵심 회원 결제액<b>약 20% 증가</b>집중 관리 전 대비</div><div>카페 상품의 앱 채팅 경로 월 결제액<b>8억 4,000만 원</b>개선 전 3,800만 원</div></div></div>
 <section class="wrap split" id="story"><div><small>SQL 결제 퍼널 분석</small><h2>채팅을 보냈는데,<br>왜 답장이 없었을까요?</h2><p>2023년 &nbsp; · &nbsp; 3인 프로젝트 팀</p>
-<a class="back" href="https://operation-automation-project-ivr.yuntaek-ha.workers.dev/cafe/">앞선 카페–앱 연동 프로젝트 보기</a></div>
+<a class="back" href="https://joongna-cafe-app-integration.yuntaek-ha.workers.dev/">앞선 카페–앱 연동 프로젝트 보기</a></div>
 <div><p>카페 상품이 앱에 노출되면서 구매자는 앱에서 판매자에게 말을 걸 수 있었습니다. 하지만 카페에서만 활동하는 판매자는 앱 채팅이 왔다는 사실을 놓치기 쉬웠습니다.</p>
 <p>SQL로 거래 단계를 나눠 보니 앱 채팅 이후 결제로 이어지지 않는 구간이 눈에 띄었습니다. 판매자가 평소 확인하는 카페 게시글에 자동 댓글을 남겨 앱 채팅을 알리기로 했습니다.</p>
 <details class="role"><summary>하윤택의 역할과 협업 범위</summary><p>결제 데이터와 사용자 행동을 분석하고 KPI 대시보드를 구축했습니다. 자동 댓글 기능을 기획해 개발팀과 적용했고, 핵심 회원 선정과 관리, 프로모션 기획과 성과 분석을 담당했습니다.</p></details></div></section>
@@ -34,4 +34,4 @@
 <div class="calc"><div class="row"><h3>행사 손익 시뮬레이션</h3><button id="defaults">초기화</button></div><aside>계산 예시입니다. 실제 결제액과 계약 비용은 사용하지 않았습니다.</aside><div id="ranges"></div>
 <div class="row">행사 결제액<b id="volume"></b></div><div class="row">수수료 할인 부담액<b id="discount"></b></div><div class="row">기존 수수료 수입 − 결제비<b id="before"></b></div><div class="row">행사 수수료 수입 − 결제비<b id="after"></b></div><div class="row diff">차액<output id="delta"></output></div><p id="interpret" aria-live="polite"></p></div></section></div>
 <section id="result"><div class="wrap"><small>2023년 중고나라페이 성과</small><h2>연간 결제액은 전년의 2.4배,<br>역대 최고 월 결제액 달성</h2><p>채팅 이후 이탈을 줄이고 핵심 회원의 거래를 지원하면서 신규·휴면 회원에게는 다시 결제할 계기를 만들었습니다. 세 과제를 함께 추진해 팀의 연간 결제액 목표를 달성했습니다.</p>
-<div class="actions"><a class="btn" href="https://operation-automation-project-ivr.yuntaek-ha.workers.dev/cafe/">카페–앱 연동 보기</a><a class="btn light" href="https://operation-automation-project-ivr.yuntaek-ha.workers.dev/">김캐디 IVR 보기</a></div></div></section></main><footer class="wrap row"><a href="#top">하윤택 · 맨 위로</a><span>중고나라페이 결제 성장 프로젝트</span></footer></body></html>
+<div class="actions"><a class="btn" href="https://joongna-cafe-app-integration.yuntaek-ha.workers.dev/">카페–앱 연동 보기</a><a class="btn light" href="https://operation-automation-project-ivr.yuntaek-ha.workers.dev/">김캐디 IVR 보기</a></div></div></section></main><footer class="wrap row"><a href="#top">하윤택 · 맨 위로</a><span>중고나라페이 결제 성장 프로젝트</span></footer></body></html>
