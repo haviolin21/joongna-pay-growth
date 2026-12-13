@@ -18,36 +18,43 @@ function scrollProgress(){
 window.addEventListener('scroll',scrollProgress,{passive:true})
 window.addEventListener('resize',scrollProgress)
 
-// Illustration only. The SQL and synthetic journeys describe the same comparison.
+// Illustrative counts and schema. Both linked directions are distinct from a crawl.
+const journeys=[
+  {key:'cafe_to_app_linked',path:'카페 → 앱',kind:'연동',counts:[100,76,31]},
+  {key:'app_to_cafe_linked',path:'앱 → 카페',kind:'연동',counts:[100,75,30]},
+  {key:'cafe_to_app_crawled',path:'카페 → 앱',kind:'크롤링',counts:[100,19,7]}
+]
 function scope(source){
   pressed('[data-source]','source',source)
   const both=source==='both'
-  const samples=[['앱',100,76,31],['카페',100,19,7]].slice(0,both?2:1)
-  $('flowBars').innerHTML=['채팅 시작','판매자 답장','페이 결제'].map((label,i)=>
-    '<div class="flowLine"><b>'+label+'</b><div>'+samples.map(([name,...values])=>
-      '<div><span>'+name+'</span><i><u style="width:'+values[i]+'%"></u></i><b>'+values[i]+'건</b></div>').join('')+'</div></div>').join('')
-  $('probeTitle').textContent=both?'카페 상품은 첫 답장부터 차이가 납니다':'카페에서 올라온 상품은 어디에 있을까요?'
-  $('probeNote').textContent=both?'채팅이 같은 수만큼 시작돼도, 카페 상품에서는 19건만 답장을 받았습니다. 이 경우 결제 화면을 보기 전에 판매자가 채팅을 확인할 수 있었는지부터 살펴봅니다.':'앱 상품의 채팅 100건 중 76건은 답장을 받았습니다. 카페 상품도 포함해 같은 단계에서 얼마나 대화가 이어졌는지 비교해 보세요.'
+  const samples=both?journeys:journeys.slice(0,2)
+  $('journeys').innerHTML=samples.map(({path,kind,counts})=>
+    '<tr'+(kind==='크롤링'?' class="crawled"':'')+'><th scope="row">'+path+' <span>'+kind+'</span></th>'+
+    counts.map(n=>'<td>'+n+'건<i aria-hidden="true" style="--value:'+n+'%"></i></td>').join('')+'</tr>'
+  ).join('')
+  $('probeTitle').textContent=both?'크롤링 상품에서 답장이 적었습니다':'두 방향 모두 채팅이 이어졌습니다'
+  $('probeNote').textContent=both?'판매자는 카페에 글을 올렸고 구매자는 앱에서 말을 걸었습니다. 판매자가 평소 확인하는 카페 원문에 앱 채팅이 왔다는 댓글을 남기기로 했습니다.':'판매자가 연동한 상품만 보면 어느 방향이든 비슷한 흐름입니다. 크롤링 상품을 포함해 판매자 답장 단계에서 생기는 차이를 확인해 보세요.'
   $('query').textContent=[
-    'SELECT listing_source,',
+    'SELECT listing_route,',
     '       COUNT(*) AS chats,',
     '       COUNT(first_reply_at) AS replies,',
     '       COUNT(paid_at) AS payments',
     'FROM sample_chat_journeys',
-    both?"WHERE listing_source IN ('app', 'cafe')":"WHERE listing_source = 'app'",
-    'GROUP BY listing_source;'].join('\n')
+    'WHERE listing_route IN (',
+    samples.map(({key})=>"  '"+key+"'").join(',\n'),
+    ')',
+    'GROUP BY listing_route;'].join('\n')
 }
 all('[data-source]').forEach(el=>el.onclick=()=>scope(el.dataset.source))
-scope('app')
-
+scope('both')
 let mode=0,step=0
 const stages=[
-  ['구매자가 카메라를 발견했습니다','판매자에게 구매 의사를 전해 보세요.','채팅 보내기'],
+  ['구매자가 앱에서 카메라를 발견했습니다','카페에서 크롤링한 상품입니다. 아직 계정을 연동하지 않은 판매자에게 앱 채팅을 보내 보세요.','채팅 보내기'],
   ['카페 판매글에 자동 댓글이 달렸습니다','댓글의 링크를 따라 판매자가 앱으로 이동합니다.','앱으로 이동'],
   ['판매자가 앱을 열었습니다','카페 판매글과 앱 계정을 연결합니다.','계정 연동하기'],
   ['판매자가 채팅을 확인했습니다','연동을 마친 판매자가 구매자에게 답장을 보냅니다.','답장 보내기'],
   ['두 사람이 거래에 합의했습니다','구매자가 페이로 결제하는 상황입니다.','모의 결제하기'],
-  ['결제가 완료됐습니다','카페 댓글에서 시작한 대화가 앱 거래로 이어졌습니다.','기존 방식 보기']
+  ['결제가 완료됐습니다','구매자가 앱에서 보낸 채팅을 판매자가 카페 댓글로 확인해 거래가 이어졌습니다.','기존 방식 보기']
 ]
 function render(){
   const stuck=!mode&&step===1
@@ -59,7 +66,7 @@ function render(){
   const msg=(str,own=false)=>'<div class="msg'+(own?' mine':'')+'">'+str+'</div>'
   $('buyer').innerHTML=step?msg(question,true)+(step>=4?msg(reply):step===3?'읽음':'답장 대기 중'):'아직 문의를 보내지 않았습니다.'
   $('where').textContent=step<2?'중고나라 카페':'중고나라 앱'
-  $('seller').innerHTML=step===0||stuck?'카페 게시글에 새 댓글이 없습니다.':
+  $('seller').innerHTML=step===0||stuck?'카페 원문에 새 댓글이 없습니다.':
     step===1?'<div class="msg alert">중고나라 앱에서 구매자가 채팅을 걸었어요.<br><button id="move">앱으로 이동하기</button></div>':
     step===2?'<div class="msg alert">채팅을 보려면 카페와 앱을 연동해 주세요.</div>':msg(question)+(step>=4?msg(reply,true):'')
   if($('move'))$('move').onclick=()=>{$('advance').click();$('advance').focus({preventScroll:true})}
@@ -209,10 +216,10 @@ openLab()
 applyHours('all')
 
 const deck=[
- ['story','중고나라페이 · 2023년','상품은 늘었는데, 거래는 어디서 끊겼을까요?','카페와 앱을 연동한 뒤에는 회원들이 실제로 거래하는지 살폈습니다. 저는 3인 팀에서 SQL 분석과 운영 기획, 주간·월간 보고를 담당했습니다.','연간 페이 결제액 2.4배','2023년 전년 대비 팀 전체 성과'],
- ['story','분석 범위','앱 상품만 보면 놓치는 대화가 있었습니다','카페 상품을 포함해 거래 단계를 다시 나눴습니다. 앱 구매자는 말을 걸었지만 카페에서 활동하는 판매자가 채팅을 놓치고 있었습니다.','첫 답장을 가로막은 채널 차이','판매자가 보는 카페 게시글에 알림을 남기기로 했습니다.'],
- ['demo','거래 연결','카페 댓글에서 앱 채팅까지 연결했습니다','자동 댓글에서 앱으로 이동한 판매자가 계정을 연동하고 답장할 수 있도록 개발팀과 개선했습니다. 댓글은 하루 한 번, 최대 3일로 제한했습니다.','3,800만 원에서 8억 4,000만 원으로','채팅 유도로 연동한 회원의 연동 후 월 결제액 · 2023년 4월과 12월 비교'],
- ['demo','성과 집계','댓글로 유입된 회원을 별도로 추적했습니다','카페에서 앱으로 넘어와 연동한 시점을 회원별로 구분했습니다. 그 이후 발생한 결제액을 월별로 합산했습니다.','4월 대비 12월 약 22.1배','유입 인원 변화까지 반영된 집단의 결제액입니다.'],
+ ['story','중고나라페이 · 2023년','상품은 늘었는데, 거래는 어디서 끊겼을까요?','앱에 노출된 상품이 실제 거래로 이어지는지 살폈습니다. 저는 3인 팀에서 SQL 분석과 운영 기획, 주간·월간 보고를 담당했습니다.','연간 페이 결제액 2.4배','2023년 전년 대비 팀 전체 성과'],
+ ['story','분석 범위','연동과 크롤링을 구분하자 원인이 보였습니다','카페에서 앱으로, 앱에서 카페로 연동한 상품은 채팅에 문제가 없었습니다. 카페 판매글을 자동 수집해 앱에 보여 준 경우에는 판매자가 앱 채팅을 놓치곤 했습니다.','카페에서 앱으로 크롤링한 상품','구매자는 앱에서 채팅을 보냈고, 판매자는 카페 원문을 확인했습니다.'],
+ ['demo','거래 연결','카페 댓글에서 앱 채팅까지 연결했습니다','크롤링한 상품에 앱 채팅이 오면 카페 원문에 자동 댓글을 남겼습니다. 판매자는 링크를 눌러 계정을 연동하고 답장했습니다. 댓글은 하루 한 번, 최대 3일로 제한했습니다.','3,800만 원에서 8억 4,000만 원으로','채팅 유도로 연동한 회원의 연동 후 월 결제액 · 2023년 4월과 12월 비교'],
+ ['demo','성과 집계','댓글로 유입된 회원을 별도로 추적했습니다','자동 댓글을 통해 앱으로 이동해 계정을 연동한 회원을 따로 구분했습니다. 각 회원의 연동 이후 결제액을 월별로 합산했습니다.','4월 대비 12월 약 22.1배','유입 인원 변화까지 반영된 집단의 결제액입니다.'],
  ['members','핵심 회원','거래가 잦은 회원의 요청을 혜택으로 옮겼습니다','거래 횟수와 금액을 중심으로 매월 초 회원을 선정했습니다. CS 문의를 검토해 일 단위 정산과 우선 상담, 페이백을 운영했습니다.','판매자와 구매자 각각 약 150명','관리 첫 3개월간 핵심 회원과 그 외 회원의 결제액 추이를 비교했습니다.'],
  ['event','월간 행사 · 중요일','페이백에서 결제 수수료 할인으로 바꿨습니다','회원이 결제할 때 느끼는 부담을 줄였습니다. 회사가 요율을 결정했고, 저는 참여 이력과 검색 행동에 따라 푸시 대상을 나누고 실적을 분석했습니다.','평균 거래량 약 14% · 평균 거래액 약 40% 증가','9월 페이백 대비 10월 할인 행사 · 2023년 11월 중고나라 보도자료'],
  ['result','팀 성과와 회고','12월에 일·월 결제액 모두 연중 최고를 기록했습니다','처음 대시보드를 만들고 지표를 보고하던 팀이 연간 목표를 달성했습니다. 다시 운영한다면 행사 후에도 정상 수수료로 결제하는지 확인하겠습니다.','전년 대비 연간 결제액 2.4배','거래 연결, 핵심 회원 관리, 월간 행사에 함께 힘쓴 팀의 결과입니다.']
