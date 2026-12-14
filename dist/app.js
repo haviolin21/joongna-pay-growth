@@ -205,12 +205,6 @@ $('ranges').oninput=e=>{
 }
 all('[data-rate]').forEach(b=>b.onclick=()=>{$('promo').value=b.dataset.rate;calc()})
 $('defaults').onclick=()=>{$('promo').max=5;for(const {id,initial} of controls)$(id).value=initial;applyHours('all')}
-function openLab(){
-  if(location.hash==='#simulation'||location.hash==='#vip')$(location.hash.slice(1)).open=true
-}
-document.querySelector('a[href="#simulation"]').addEventListener('click',()=>{$('simulation').open=true})
-window.addEventListener('hashchange',openLab)
-openLab()
 applyHours('all')
 
 const deck=[
@@ -341,6 +335,30 @@ scrollProgress()
 })()
 
 // Keep shared links aligned while web fonts and interactive panels settle.
+document.addEventListener('toggle',scrollProgress,true)
+
+// Shared links may point to a closed section, a nested control or a heading.
+;(() => {
+  function reveal(hash) {
+    if (!hash || hash === '#') return
+    let node
+    try { node = document.getElementById(decodeURIComponent(hash.slice(1))) } catch { return }
+    if (!node?.closest('main')) return
+    if (['dashboard', 'dashboard-events', 'dashboard-funnel'].includes(node.id)) {
+      document.getElementById('dashboard-data').open = true
+    }
+    for (let parent = node; parent; parent = parent.parentElement) {
+      if (parent.matches('details')) parent.open = true
+    }
+  }
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return
+    const link = event.target.closest('a[href^="#"]')
+    if (link) reveal(link.hash)
+  })
+  window.addEventListener('hashchange', () => reveal(location.hash))
+  reveal(location.hash)
+})()
 if (location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
   const target = document.getElementById(location.hash.slice(1))
   if (target) {
