@@ -202,3 +202,17 @@
 #contribution:focus-visible{outline:0}
 #contribution:focus-visible>div:first-child{border-color:var(--accent)}
 html.opening-anchor{scroll-behavior:auto;overflow-anchor:none}
+.case-cover .pay-steps{display:grid;gap:0;max-width:495px;margin:14px 0 0;border-top:1px solid #c8e1c0}
+.case-cover .pay-steps a{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 1px minmax(0,1.12fr);gap:10px;min-height:44px;padding:7px 2px;border-bottom:1px solid #c8e1c0;font-size:16px;line-height:1.4;color:#3d5242}
+.pay-steps a:before{content:"";height:15px;background:#a8d09e;grid-column:2;grid-row:1}
+.pay-steps span{grid-column:1;grid-row:1}
+.pay-steps b{grid-column:3;color:var(--accent);font-weight:710;padding-left:6px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a8d09e}
+.pay-steps a:hover b{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){.case-cover .pay-steps a{gap:4px;font-size:clamp(14px,3.9vw,16px);letter-spacing:-.035em}}
+/* A relevant personal project after the real-world decision. */
+a.lab-bridge{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:center;margin-top:22px;padding:17px 19px;border-radius:13px;background:#e5f5ed;color:#065e49;text-decoration:none;line-height:1.5;text-align:left}
+a.lab-bridge span{font-size:14px;font-weight:630;color:inherit}
+a.lab-bridge b{font-size:16px;font-weight:710;grid-column:1;color:inherit}
+a.lab-bridge b{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:5px}
+a.lab-bridge:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:500px){a.lab-bridge{gap:4px 9px;padding:14px 15px}}
